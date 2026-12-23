@@ -1,12 +1,12 @@
 import { cookies } from "next/headers";
-import { NextResponse } from "next/server";
+import { redirectTo } from "@/lib/redirect";
 
 export async function POST(request: Request) {
   const cookieStore = await cookies();
   const token = cookieStore.get("token")?.value;
 
   if (!token) {
-    return NextResponse.redirect(new URL("/login", request.url), 303);
+    return redirectTo("/login");
   }
 
   const form = await request.formData();
@@ -22,15 +22,12 @@ export async function POST(request: Request) {
   });
 
   if (tasksResponse.status === 401) {
-    return NextResponse.redirect(new URL("/login", request.url), 303);
+    return redirectTo("/login");
   }
 
   if (!tasksResponse.ok) {
-    return NextResponse.redirect(
-      new URL("/tasks?error=invalid", request.url),
-      303,
-    );
+    return redirectTo("/tasks?error=invalid");
   }
 
-  return NextResponse.redirect(new URL("/tasks", request.url), 303);
+  return redirectTo("/tasks");
 }

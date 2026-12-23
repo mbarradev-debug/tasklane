@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { redirectTo } from "@/lib/redirect";
 
 export async function POST(request: Request) {
   // ① Leer el formulario que envió el navegador
@@ -18,12 +18,12 @@ export async function POST(request: Request) {
 
   // ③ Si auth-service rechazó (401 o 400), volver al login con un aviso
   if (!authResponse.ok) {
-    return NextResponse.redirect(new URL("/login?error=1", request.url), 303);
+    return redirectTo("/login?error=1");
   }
 
   // ④ Cambiar el envoltorio: el token pasa del body a una cookie HttpOnly
   const { accessToken } = await authResponse.json();
-  const response = NextResponse.redirect(new URL("/tasks", request.url), 303);
+  const response = redirectTo("/tasks");
   response.cookies.set("token", accessToken, {
     httpOnly: true, // el JavaScript de la página no puede leerla
     sameSite: "lax", // no se envía en peticiones que otros sitios disparen por debajo
