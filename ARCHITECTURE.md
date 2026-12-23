@@ -40,7 +40,9 @@ flowchart TB
 | POST | `/api/logout` | Delete the cookie, then go to `/login` |
 | POST | `/api/tasks` | Create a task, then go back to `/tasks` |
 
-Known issue: these handlers build the redirect from `request.url`, which inside the container is `http://0.0.0.0:3000`. The browser leaves `localhost`, where the cookie is, and ends on the login page.
+Every handler answers with a 303 and a relative `Location` (`apps/web/lib/redirect.ts`), so the browser stays on the host that has the cookie. Inside the container, `request.url` is `http://0.0.0.0:3000`, which is why it is not used to build redirects.
+
+The home page (`/`) only redirects: to `/tasks` with a session, to `/login` without one.
 
 ### auth-service (NestJS)
 
@@ -163,6 +165,10 @@ To run the web app outside Docker, `apps/web/.env.example` has both URLs with `l
 | `tasks-db` | 5434, only from `localhost` | |
 
 The browser only needs `web`. The other ports are published to use the APIs and the databases directly while developing. `tasks-service` has a `/health` route but no healthcheck in Compose.
+
+## Tests
+
+Each service has e2e tests: they start the real NestJS application with a real PostgreSQL database and call it over HTTP. `tasks-service` replaces `auth-service` with a small HTTP server that can stop answering, which is how the 503 is tested. GitHub Actions runs them on every pull request.
 
 ## Decisions
 
