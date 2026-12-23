@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { redirectTo } from "@/lib/redirect";
 
 export async function POST(request: Request) {
   const form = await request.formData();
@@ -16,21 +16,12 @@ export async function POST(request: Request) {
   );
 
   if (authResponse.status === 409) {
-    return NextResponse.redirect(
-      new URL("/register?error=exists", request.url),
-      303,
-    );
+    return redirectTo("/register?error=exists");
   }
 
   if (!authResponse.ok) {
-    return NextResponse.redirect(
-      new URL("/register?error=invalid", request.url),
-      303,
-    );
+    return redirectTo("/register?error=invalid");
   }
 
-  return NextResponse.redirect(
-    new URL("/login?registered=1", request.url),
-    303,
-  );
+  return redirectTo("/login?registered=1");
 }

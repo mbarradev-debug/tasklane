@@ -1,7 +1,7 @@
-import { NextResponse } from "next/server";
+import { redirectTo } from "@/lib/redirect";
 
-export function POST(request: Request) {
-  const response = NextResponse.redirect(new URL("/login", request.url), 303);
+export function POST() {
+  const response = redirectTo("/login");
   response.cookies.delete({ name: "token", path: "/" });
   return response;
 }
